@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "bench": "npm run build:profile && node scripts/bench.mjs"
+    "bench": "npm run build:profile && node scripts/bench.mjs",
+    "bench:compare": "node scripts/compare.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
