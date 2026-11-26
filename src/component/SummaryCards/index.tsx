@@ -11,10 +11,10 @@ export function SummaryCard({ label, value, detail }: SummaryCardProps) {
   useRenderCount("SummaryCard");
 
   return (
-    <article className="summary-card">
-      <h2>{label}</h2>
-      <p className="summary-card__value">{value}</p>
-      <p className="summary-card__detail">{detail}</p>
+    <article className="rounded-lg border border-line bg-white p-4">
+      <h2 className="text-[0.85rem] font-medium text-muted">{label}</h2>
+      <p className="mt-2 mb-1 text-[1.6rem] font-semibold">{value}</p>
+      <p className="text-[0.8rem] text-muted">{detail}</p>
     </article>
   );
 }
@@ -31,7 +31,10 @@ export default function SummaryCards({ summary }: { summary: UserSummary }) {
   const activeRate = summary.totalUsers ? (summary.activeUsers / summary.totalUsers) * 100 : 0;
 
   return (
-    <section className="summary-cards" aria-label="Summary">
+    <section
+      className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3"
+      aria-label="Summary"
+    >
       <SummaryCard
         label="Total users"
         value={numberFormat.format(summary.totalUsers)}

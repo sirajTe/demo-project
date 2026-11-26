@@ -22,33 +22,34 @@ export default function UserToolbar({
   useRenderCount("UserToolbar");
 
   return (
-    <div className="toolbar">
+    <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
       <input
         type="search"
-        className="toolbar__search"
+        className="flex-[1_1_260px] rounded-md border border-line px-3 py-2"
         placeholder="Search by name, email or status"
         aria-label="Search users"
         value={filters.query}
         onChange={(event) => onQueryChange(event.target.value)}
       />
 
-      <div className="toolbar__statuses" role="group" aria-label="Filter by status">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
         {STATUS_OPTIONS.map((status) => (
           <button
             key={status}
             type="button"
-            className="chip"
+            className="rounded-full border border-line bg-white px-2.5 py-1 capitalize aria-pressed:border-accent aria-pressed:bg-blue-50 aria-pressed:text-accent"
             aria-pressed={filters.status === status}
             onClick={() => onStatusChange(status)}
           >
-            {status} <span className="chip__count">{statusCounts[status].toLocaleString()}</span>
+            {status} <span className="text-[0.8em] text-muted">{statusCounts[status].toLocaleString()}</span>
           </button>
         ))}
       </div>
 
-      <label className="toolbar__plan">
+      <label className="flex items-center gap-1.5 text-muted">
         Plan
         <select
+          className="rounded-md border border-line bg-white p-1.5 text-ink capitalize"
           value={filters.plan}
           onChange={(event) => onPlanChange(event.target.value as UserFilters["plan"])}
         >

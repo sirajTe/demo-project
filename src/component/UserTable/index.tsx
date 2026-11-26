@@ -18,16 +18,19 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "monthlySpend", label: "Monthly spend" },
 ];
 
+const CELL = "border-b border-line px-4 py-2 text-left whitespace-nowrap";
+
 export default function UserTable({ users, sort, onSort }: UserTableProps) {
   useRenderCount("UserTable");
 
   return (
-    <table className="user-table">
+    <table className="w-full border-collapse text-[0.9rem]">
       <thead>
         <tr>
           {COLUMNS.map((column) => (
             <th
               key={column.key}
+              className={CELL}
               aria-sort={
                 sort.key === column.key
                   ? sort.direction === "asc"
@@ -36,7 +39,7 @@ export default function UserTable({ users, sort, onSort }: UserTableProps) {
                   : "none"
               }
             >
-              <button type="button" onClick={() => onSort(column.key)}>
+              <button type="button" className="font-semibold" onClick={() => onSort(column.key)}>
                 {column.label}
                 {sort.key === column.key && (sort.direction === "asc" ? " ▲" : " ▼")}
               </button>
@@ -47,21 +50,21 @@ export default function UserTable({ users, sort, onSort }: UserTableProps) {
       <tbody>
         {users.length === 0 ? (
           <tr>
-            <td colSpan={COLUMNS.length} className="user-table__empty">
+            <td colSpan={COLUMNS.length} className={`${CELL} text-center text-muted`}>
               No users match your filters.
             </td>
           </tr>
         ) : (
           users.map((user) => (
             <tr key={user.id}>
-              <td>{user.name}</td>
-              <td>{user.email}</td>
-              <td>
+              <td className={CELL}>{user.name}</td>
+              <td className={CELL}>{user.email}</td>
+              <td className={CELL}>
                 <StatusBadge status={user.status} />
               </td>
-              <td className="user-table__plan">{user.plan}</td>
-              <td>{user.signupDate}</td>
-              <td className="user-table__number">${user.monthlySpend.toLocaleString()}</td>
+              <td className={`${CELL} capitalize`}>{user.plan}</td>
+              <td className={CELL}>{user.signupDate}</td>
+              <td className={`${CELL} text-right`}>${user.monthlySpend.toLocaleString()}</td>
             </tr>
           ))
         )}

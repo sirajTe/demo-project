@@ -26,15 +26,15 @@ export default function Dashboard() {
   const pageUsers = paginate(sortedUsers, page, PAGE_SIZE);
 
   return (
-    <main className="dashboard">
-      <header className="dashboard__header">
-        <h1>Users</h1>
-        <p>{USERS.length.toLocaleString()} users loaded</p>
+    <main className="mx-auto max-w-[1200px] px-4 py-6">
+      <header className="mb-4 flex items-baseline justify-between">
+        <h1 className="text-2xl font-bold">Users</h1>
+        <p className="text-muted">{USERS.length.toLocaleString()} users loaded</p>
       </header>
 
       <SummaryCards summary={summary} />
 
-      <section className="panel">
+      <section className="overflow-x-auto rounded-lg border border-line bg-white">
         <UserToolbar
           filters={filters}
           statusCounts={statusCounts}
