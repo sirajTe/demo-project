@@ -1,40 +1,44 @@
-import type { SortKey, SortState, UserFilters } from "../data/userQueries";
+import type { InventoryFilters, SortDirection, SortKey } from "../api/contract";
 
 export const PAGE_SIZE = 50;
 
 export interface DashboardState {
-  filters: UserFilters;
-  sort: SortState;
+  filters: InventoryFilters;
+  sort: { key: SortKey; dir: SortDirection };
   page: number;
+  refreshToken: number;
 }
 
 export type DashboardAction =
-  | { type: "setQuery"; query: string }
-  | { type: "setStatus"; status: UserFilters["status"] }
-  | { type: "setPlan"; plan: UserFilters["plan"] }
+  | { type: "setQuery"; q: string }
+  | { type: "setCategory"; category: InventoryFilters["category"] }
+  | { type: "setAvailability"; availability: InventoryFilters["availability"] }
   | { type: "toggleSort"; key: SortKey }
-  | { type: "setPage"; page: number };
+  | { type: "setPage"; page: number }
+  | { type: "refresh" };
 
 export const initialDashboardState: DashboardState = {
-  filters: { query: "", status: "all", plan: "all" },
-  sort: { key: "name", direction: "asc" },
+  filters: { q: "", category: "all", availability: "all" },
+  sort: { key: "name", dir: "asc" },
   page: 1,
+  refreshToken: 0,
 };
 
 export function dashboardReducer(state: DashboardState, action: DashboardAction): DashboardState {
   switch (action.type) {
     case "setQuery":
-      return { ...state, filters: { ...state.filters, query: action.query }, page: 1 };
-    case "setStatus":
-      return { ...state, filters: { ...state.filters, status: action.status }, page: 1 };
-    case "setPlan":
-      return { ...state, filters: { ...state.filters, plan: action.plan }, page: 1 };
+      return { ...state, filters: { ...state.filters, q: action.q }, page: 1 };
+    case "setCategory":
+      return { ...state, filters: { ...state.filters, category: action.category }, page: 1 };
+    case "setAvailability":
+      return { ...state, filters: { ...state.filters, availability: action.availability }, page: 1 };
     case "toggleSort": {
-      const direction =
-        state.sort.key === action.key && state.sort.direction === "asc" ? "desc" : "asc";
-      return { ...state, sort: { key: action.key, direction }, page: 1 };
+      const dir = state.sort.key === action.key && state.sort.dir === "asc" ? "desc" : "asc";
+      return { ...state, sort: { key: action.key, dir }, page: 1 };
     }
     case "setPage":
       return { ...state, page: action.page };
+    case "refresh":
+      return { ...state, refreshToken: state.refreshToken + 1 };
   }
 }

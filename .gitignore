@@ -69,3 +69,4 @@ dist-ssr
 *.sln
 *.sw?
 bench-results
+api-bench-results

@@ -1,56 +1,50 @@
-import { useReducer,useMemo } from "react";
-import {
-  filterUsers,
-  getStatusCounts,
-  getSummary,
-  paginate,
-  sortUsers,
-} from "../../data/userQueries";
-import { USERS } from "../../data/users";
-import { timed, useRenderCount } from "../../perf/metrics";
+import { useMemo, useReducer } from "react";
+import { inventoryPageUrl, type InventoryPageParams } from "../../api/contract";
+import { useInventoryPage } from "../../hooks/useInventory";
 import { PAGE_SIZE, dashboardReducer, initialDashboardState } from "../../state/dashboardState";
+import InventoryTable from "../InventoryTable";
+import InventoryToolbar from "../InventoryToolbar";
 import Pagination from "../Pagination";
 import SummaryCards from "../SummaryCards";
-import UserTable from "../UserTable";
-import UserToolbar from "../UserToolbar";
 
 export default function Dashboard() {
-  useRenderCount("Dashboard");
   const [state, dispatch] = useReducer(dashboardReducer, initialDashboardState);
-  const { filters, sort, page } = state;
+  const { filters, sort, page, refreshToken } = state;
 
-  const summary = useMemo(()=>timed("summary", () => getSummary(USERS)),[]);
-  const statusCounts = useMemo(()=>timed("statusCounts", () => getStatusCounts(USERS, filters)),[filters]);
-  const sorted = useMemo(()=>timed("sort", () => sortUsers(USERS,sort)),[sort]);
-  const sortedUsers = useMemo(()=>timed("filter", () => filterUsers(sorted, filters)),[sorted,filters]);
-  const pageUsers = useMemo(()=>paginate(sortedUsers, page, PAGE_SIZE),[sortedUsers,page]);
+  const params = useMemo<InventoryPageParams>(
+    () => ({ ...filters, sort: sort.key, dir: sort.dir, page, pageSize: PAGE_SIZE }),
+    [filters, sort, page],
+  );
+  const inventory = useInventoryPage(params, refreshToken);
 
   return (
     <main className="mx-auto max-w-[1200px] px-4 py-6">
       <header className="mb-4 flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Users</h1>
-        <p className="text-muted">{USERS.length.toLocaleString()} users loaded</p>
+        <h1 className="text-2xl font-bold">Inventory</h1>
+        <p className="text-muted">Stock across 8 categories and 5 warehouses</p>
       </header>
 
-      <SummaryCards summary={summary} />
+      <SummaryCards filters={filters} refreshToken={refreshToken} />
 
       <section className="overflow-x-auto rounded-lg border border-line bg-white">
-        <UserToolbar
+        <InventoryToolbar
           filters={filters}
-          statusCounts={statusCounts}
-          onQueryChange={(query) => dispatch({ type: "setQuery", query })}
-          onStatusChange={(status) => dispatch({ type: "setStatus", status })}
-          onPlanChange={(plan) => dispatch({ type: "setPlan", plan })}
+          refreshToken={refreshToken}
+          onQueryChange={(q) => dispatch({ type: "setQuery", q })}
+          onCategoryChange={(category) => dispatch({ type: "setCategory", category })}
+          onAvailabilityChange={(availability) => dispatch({ type: "setAvailability", availability })}
+          onRefresh={() => dispatch({ type: "refresh" })}
         />
-        <UserTable
-          users={pageUsers}
+        <InventoryTable
+          state={inventory}
+          requestKey={inventoryPageUrl(params)}
           sort={sort}
           onSort={(key) => dispatch({ type: "toggleSort", key })}
         />
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}
-          total={sortedUsers.length}
+          total={inventory.data?.total ?? 0}
           onPageChange={(nextPage) => dispatch({ type: "setPage", page: nextPage })}
         />
       </section>

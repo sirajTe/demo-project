@@ -1,19 +1,18 @@
 {
-  "name": "perf-investigation",
+  "name": "inventory-async-investigation",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:profile": "tsc -b && vite build --mode profile",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "bench": "npm run build:profile && node scripts/bench.mjs",
-    "bench:compare": "node scripts/compare.mjs"
+    "bench": "npm run build && node scripts/bench-api.mjs",
+    "bench:compare": "node scripts/compare-api.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

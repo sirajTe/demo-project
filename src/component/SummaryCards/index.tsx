@@ -1,6 +1,5 @@
-import {memo} from "react"
-import type { UserSummary } from "../../data/userQueries";
-import { useRenderCount } from "../../perf/metrics";
+import { inventoryFacetsUrl, type InventoryFilters } from "../../api/contract";
+import { useInventoryFacets } from "../../hooks/useInventory";
 
 interface SummaryCardProps {
   label: string;
@@ -8,9 +7,7 @@ interface SummaryCardProps {
   detail: string;
 }
 
-export function SummaryCard({ label, value, detail }: SummaryCardProps) {
-  useRenderCount("SummaryCard");
-
+function SummaryCard({ label, value, detail }: SummaryCardProps) {
   return (
     <article className="rounded-lg border border-line bg-white p-4">
       <h2 className="text-[0.85rem] font-medium text-muted">{label}</h2>
@@ -20,42 +17,34 @@ export function SummaryCard({ label, value, detail }: SummaryCardProps) {
   );
 }
 
-const numberFormat = new Intl.NumberFormat("en-US");
-const currencyFormat = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
+const number = new Intl.NumberFormat("en-GB");
+const currency = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
 
-export default memo(function SummaryCards({ summary }: { summary: UserSummary }) {
-  useRenderCount("SummaryCards");
-  const activeRate = summary.totalUsers ? (summary.activeUsers / summary.totalUsers) * 100 : 0;
+export default function SummaryCards({ filters, refreshToken }: { filters: InventoryFilters; refreshToken: number }) {
+  const facets = useInventoryFacets(filters, refreshToken);
+  const totals = facets.data?.totals;
+  const show = (format: (value: number) => string, value: number | undefined) =>
+    value === undefined ? "—" : format(value);
 
   return (
     <section
       className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3"
       aria-label="Summary"
+      data-facets-key={facets.data ? inventoryFacetsUrl(facets.data.query) : ""}
+      data-facets-request-key={inventoryFacetsUrl(filters)}
     >
+      <SummaryCard label="Matching SKUs" value={show(number.format, totals?.skus)} detail="Items matching your filters" />
+      <SummaryCard label="Units on hand" value={show(number.format, totals?.units)} detail="Across all warehouses" />
       <SummaryCard
-        label="Total users"
-        value={numberFormat.format(summary.totalUsers)}
-        detail="All registered accounts"
+        label="Inventory value"
+        value={show(currency.format, totals?.inventoryValue)}
+        detail="Quantity × unit price"
       />
       <SummaryCard
-        label="Active users"
-        value={numberFormat.format(summary.activeUsers)}
-        detail={`${activeRate.toFixed(1)}% of all users`}
-      />
-      <SummaryCard
-        label="New this month"
-        value={numberFormat.format(summary.newThisMonth)}
-        detail="Signed up in December 2025"
-      />
-      <SummaryCard
-        label="Monthly revenue"
-        value={currencyFormat.format(summary.monthlyRevenue)}
-        detail={`${currencyFormat.format(summary.averageSpend)} average per paying user`}
+        label="Needs attention"
+        value={show(number.format, totals === undefined ? undefined : totals.lowStock + totals.outOfStock)}
+        detail={totals ? `${number.format(totals.lowStock)} low, ${number.format(totals.outOfStock)} out of stock` : "Low or out of stock"}
       />
     </section>
   );
-})
+}

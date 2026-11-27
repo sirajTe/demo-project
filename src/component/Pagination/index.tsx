@@ -5,8 +5,7 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-const BUTTON =
-  "rounded-md border border-line bg-white px-3 py-1 text-ink disabled:opacity-50";
+const BUTTON = "rounded-md border border-line bg-white px-3 py-1 text-ink disabled:opacity-50";
 
 export default function Pagination({ page, pageSize, total, onPageChange }: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -18,14 +17,11 @@ export default function Pagination({ page, pageSize, total, onPageChange }: Pagi
       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-muted"
       aria-label="Pagination"
     >
-      <span role="status">
-        Showing {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()} users
+      <span data-testid="range">
+        Showing {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()} items
       </span>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className={BUTTON}
-          disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+        <button type="button" className={BUTTON} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
           Previous
         </button>
         <span>
@@ -34,7 +30,9 @@ export default function Pagination({ page, pageSize, total, onPageChange }: Pagi
         <button
           type="button"
           className={BUTTON}
-          disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
+          disabled={page >= pageCount}
+          onClick={() => onPageChange(page + 1)}
+        >
           Next
         </button>
       </div>

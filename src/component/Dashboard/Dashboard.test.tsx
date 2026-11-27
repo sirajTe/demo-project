@@ -1,41 +1,77 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { vi } from "vitest";
 import Dashboard from ".";
+import { filterInventory } from "../../../server/inventoryQuery";
+import { installInstantApi } from "../../test/mockApi";
 
 function bodyRows() {
   return within(screen.getByRole("table")).getAllByRole("row").slice(1);
 }
 
+async function waitForRange(text: string) {
+  await waitFor(() => expect(screen.getByTestId("range")).toHaveTextContent(text));
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("Dashboard", () => {
-  it("loads all 15,000 users and shows the first page", () => {
+  it("loads the first page of all 10,000 items", async () => {
+    installInstantApi();
     render(<Dashboard />);
-    expect(screen.getByText("15,000 users loaded")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Showing 1–50 of 15,000 users");
+    await waitForRange("Showing 1–50 of 10,000 items");
     expect(bodyRows()).toHaveLength(50);
+    await waitFor(() => expect(screen.getByText("Matching SKUs").closest("article")).toHaveTextContent("10,000"));
   });
 
-  it("searches by name and email", async () => {
+  it("searches by name and SKU", async () => {
+    installInstantApi();
     render(<Dashboard />);
-    await userEvent.type(screen.getByRole("searchbox"), "sarah@example.com");
-    expect(screen.getByRole("status")).toHaveTextContent("of 1 users");
-    expect(bodyRows()[0]).toHaveTextContent("Sarah Johnson");
+    await waitForRange("of 10,000 items");
+
+    await userEvent.type(screen.getByRole("searchbox"), "brass valve");
+    const expected = filterInventory({ q: "brass valve", category: "all", availability: "all" }).length;
+    await waitForRange(`of ${expected.toLocaleString()} items`);
+    for (const row of bodyRows()) expect(row).toHaveTextContent(/Brass .*Valve/);
   });
 
-  it("filters by status and keeps the summary cards unchanged", async () => {
+  it("filters by category and availability", async () => {
+    installInstantApi();
     render(<Dashboard />);
-    const totalCard = screen.getByText("Total users").closest("article")!;
-    await userEvent.click(screen.getByRole("button", { name: /^suspended/ }));
-    for (const row of bodyRows()) expect(row).toHaveTextContent("suspended");
-    expect(totalCard).toHaveTextContent("15,000");
+    await waitForRange("of 10,000 items");
+
+    await userEvent.selectOptions(screen.getByRole("combobox"), "Tools");
+    await userEvent.click(screen.getByRole("button", { name: "Low stock" }));
+    const expected = filterInventory({ q: "", category: "Tools", availability: "low_stock" }).length;
+    await waitForRange(`of ${expected.toLocaleString()} items`);
+    for (const row of bodyRows()) {
+      expect(row).toHaveTextContent("Tools");
+      expect(row).toHaveTextContent("Low stock");
+    }
   });
 
-  it("sorts when a column header is clicked", async () => {
+  it("sorts and paginates", async () => {
+    installInstantApi();
     render(<Dashboard />);
-    await userEvent.click(screen.getByRole("button", { name: /Monthly spend/ }));
-    expect(bodyRows()[0]).toHaveTextContent("$0");
-    await userEvent.click(screen.getByRole("button", { name: /Monthly spend/ }));
-    expect(screen.getByRole("columnheader", { name: /Monthly spend/ })).toHaveAttribute("aria-sort", "descending");
-    expect(bodyRows()[0]).not.toHaveTextContent("$0");
+    await waitForRange("Showing 1–50");
+
+    await userEvent.click(screen.getByRole("button", { name: /Unit price/ }));
+    await waitFor(() =>
+      expect(screen.getByRole("columnheader", { name: /Unit price/ })).toHaveAttribute("aria-sort", "ascending"),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitForRange("Showing 51–100");
+  });
+
+  it("shows an error when the API fails", async () => {
+    installInstantApi();
+    render(<Dashboard />);
+    await waitForRange("of 10,000 items");
+
+    await userEvent.type(screen.getByRole("searchbox"), "fail");
+    expect(await screen.findByRole("alert")).toHaveTextContent("503");
   });
 });
