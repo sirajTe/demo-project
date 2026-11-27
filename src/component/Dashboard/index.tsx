@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useReducer,useMemo } from "react";
 import {
   filterUsers,
   getStatusCounts,
@@ -19,11 +19,11 @@ export default function Dashboard() {
   const [state, dispatch] = useReducer(dashboardReducer, initialDashboardState);
   const { filters, sort, page } = state;
 
-  const summary = timed("summary", () => getSummary(USERS));
-  const statusCounts = timed("statusCounts", () => getStatusCounts(USERS, filters));
-  const filteredUsers = timed("filter", () => filterUsers(USERS, filters));
-  const sortedUsers = timed("sort", () => sortUsers(filteredUsers, sort));
-  const pageUsers = paginate(sortedUsers, page, PAGE_SIZE);
+  const summary = useMemo(()=>timed("summary", () => getSummary(USERS)),[]);
+  const statusCounts = useMemo(()=>timed("statusCounts", () => getStatusCounts(USERS, filters)),[filters]);
+  const sorted = useMemo(()=>timed("sort", () => sortUsers(USERS,sort)),[sort]);
+  const sortedUsers = useMemo(()=>timed("filter", () => filterUsers(sorted, filters)),[sorted,filters]);
+  const pageUsers = useMemo(()=>paginate(sortedUsers, page, PAGE_SIZE),[sortedUsers,page]);
 
   return (
     <main className="mx-auto max-w-[1200px] px-4 py-6">
