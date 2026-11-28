@@ -32,11 +32,11 @@ const searchCache=new WeakMap<User,string>()
 export function matchesQuery(user: User, query: string): boolean {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
- const text=searchCache.get(user)??normalizeText(`${user.name}\n${user.email}\n${user.status}`)
- searchCache.set(user,text)
-
+  const text=searchCache.get(user)??normalizeText(`${user.name}\n${user.email}\n${user.status}`)
+  searchCache.set(user,text)
   return terms.every((term) =>
-   text.includes(term))
+    text.includes(term))
+  
 }
 
 export function filterUsers(users: User[], filters: UserFilters): User[] {

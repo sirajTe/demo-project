@@ -32,7 +32,7 @@ export function normalizeText(value: string): string {
 export function matchesQuery(user: User, query: string): boolean {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
-
+  
   return terms.every((term) =>
     [user.name, user.email, user.status].some((field) => normalizeText(field).includes(term)),
   );

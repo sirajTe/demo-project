@@ -1,45 +1,45 @@
-Performance Finding
-Root Cause
-1.Repeated filtering calculations.
-2.Unnecessary component re-render
+Performance Findings
+Root Causes
+1.Reapeated filtering calculation.
+2.Unnecessary component re-renders.
 
-Before 
+Before
 before — Chrome 158.0.8127.37, 4x CPU slowdown
 ┌─────────┬─────────────┬──────────┬───────────┬──────────┐
 │ (index) │ key         │ query    │ latencyMs │ commitMs │
 ├─────────┼─────────────┼──────────┼───────────┼──────────┤
-│ 0       │ 'j'         │ 'j'      │ 224       │ 203.1    │
-│ 1       │ 'o'         │ 'jo'     │ 200       │ 192.7    │
-│ 2       │ 'h'         │ 'joh'    │ 200       │ 193.5    │
-│ 3       │ 'n'         │ 'john'   │ 184       │ 174.8    │
-│ 4       │ 'Backspace' │ 'joh'    │ 200       │ 190.9    │
-│ 5       │ 'Backspace' │ 'jo'     │ 200       │ 190.4    │
-│ 6       │ 'Backspace' │ 'j'      │ 208       │ 200.3    │
-│ 7       │ 'Backspace' │ ''       │ 96        │ 74       │
-│ 8       │ 'a'         │ 'a'      │ 184       │ 175.8    │
-│ 9       │ 'c'         │ 'ac'     │ 256       │ 242.1    │
-│ 10      │ 't'         │ 'act'    │ 256       │ 247.7    │
-│ 11      │ 'i'         │ 'acti'   │ 248       │ 244.5    │
-│ 12      │ 'v'         │ 'activ'  │ 272       │ 262.8    │
-│ 13      │ 'e'         │ 'active' │ 256       │ 253      │
-│ 14      │ 'Backspace' │ 'activ'  │ 280       │ 271.1    │
-│ 15      │ 'Backspace' │ 'acti'   │ 256       │ 248      │
-│ 16      │ 'Backspace' │ 'act'    │ 256       │ 249.9    │
-│ 17      │ 'Backspace' │ 'ac'     │ 248       │ 240.3    │
-│ 18      │ 'Backspace' │ 'a'      │ 184       │ 171.2    │
-│ 19      │ 'Backspace' │ ''       │ 80        │ 74       │
+│ 0       │ 'j'         │ 'j'      │ 216       │ 197.6    │
+│ 1       │ 'o'         │ 'jo'     │ 168       │ 162.6    │
+│ 2       │ 'h'         │ 'joh'    │ 192       │ 187.2    │
+│ 3       │ 'n'         │ 'john'   │ 192       │ 186.1    │
+│ 4       │ 'Backspace' │ 'joh'    │ 192       │ 187.5    │
+│ 5       │ 'Backspace' │ 'jo'     │ 192       │ 185.1    │
+│ 6       │ 'Backspace' │ 'j'      │ 208       │ 201.5    │
+│ 7       │ 'Backspace' │ ''       │ 112       │ 89.6     │
+│ 8       │ 'a'         │ 'a'      │ 192       │ 183.9    │
+│ 9       │ 'c'         │ 'ac'     │ 264       │ 247.5    │
+│ 10      │ 't'         │ 'act'    │ 280       │ 269.8    │
+│ 11      │ 'i'         │ 'acti'   │ 272       │ 261.6    │
+│ 12      │ 'v'         │ 'activ'  │ 256       │ 251.8    │
+│ 13      │ 'e'         │ 'active' │ 248       │ 240.4    │
+│ 14      │ 'Backspace' │ 'activ'  │ 256       │ 247.1    │
+│ 15      │ 'Backspace' │ 'acti'   │ 248       │ 240.5    │
+│ 16      │ 'Backspace' │ 'act'    │ 240       │ 236.8    │
+│ 17      │ 'Backspace' │ 'ac'     │ 240       │ 233.5    │
+│ 18      │ 'Backspace' │ 'a'      │ 184       │ 166.9    │
+│ 19      │ 'Backspace' │ ''       │ 80        │ 74.3     │
 └─────────┴─────────────┴──────────┴───────────┴──────────┘
-Interaction latency (ms): { count: 20, mean: 214.4, p50: 208, p95: 272, max: 280 }
+Interaction latency (ms): { count: 20, mean: 211.6, p50: 208, p95: 272, max: 280 }
 Computation per interaction (ms):
-┌──────────────┬───────┬───────┬───────┬───────┬───────┐
-│ (index)      │ count │ mean  │ p50   │ p95   │ max   │
-├──────────────┼───────┼───────┼───────┼───────┼───────┤
-│ summary      │ 20    │ 2.9   │ 2.9   │ 3.2   │ 3.4   │
-│ statusCounts │ 20    │ 146.9 │ 157.8 │ 185.6 │ 192.9 │
-│ filter       │ 20    │ 28.5  │ 31    │ 36.2  │ 38.3  │
-│ sort         │ 20    │ 22.9  │ 30.3  │ 37.8  │ 39.1  │
-└──────────────┴───────┴───────┴───────┴───────┴───────┘
-React commit duration per interaction (ms): { count: 20, mean: 205, p50: 200.3, p95: 262.8, max: 271.1 }
+┌──────────────┬───────┬──────┬───────┬───────┬───────┐
+│ (index)      │ count │ mean │ p50   │ p95   │ max   │
+├──────────────┼───────┼──────┼───────┼───────┼───────┤
+│ summary      │ 20    │ 2.9  │ 2.8   │ 3.1   │ 3.3   │
+│ statusCounts │ 20    │ 143  │ 155.5 │ 180.9 │ 185.1 │
+│ filter       │ 20    │ 28.6 │ 30.5  │ 36.5  │ 37.5  │
+│ sort         │ 20    │ 24.2 │ 29.4  │ 45.2  │ 49    │
+└──────────────┴───────┴──────┴───────┴───────┴───────┘
+React commit duration per interaction (ms): { count: 20, mean: 202.6, p50: 197.6, p95: 261.6, max: 269.8 }
 Component renders across 20 interactions: {
   SummaryCard: 80,
   SummaryCards: 20,
@@ -54,35 +54,35 @@ combined — Chrome 158.0.8127.37, 4x CPU slowdown
 ┌─────────┬─────────────┬──────────┬───────────┬──────────┐
 │ (index) │ key         │ query    │ latencyMs │ commitMs │
 ├─────────┼─────────────┼──────────┼───────────┼──────────┤
-│ 0       │ 'j'         │ 'j'      │ 104       │ 84.4     │
-│ 1       │ 'o'         │ 'jo'     │ 72        │ 66.5     │
-│ 2       │ 'h'         │ 'joh'    │ 88        │ 80.6     │
-│ 3       │ 'n'         │ 'john'   │ 80        │ 72.3     │
-│ 4       │ 'Backspace' │ 'joh'    │ 80        │ 69.3     │
-│ 5       │ 'Backspace' │ 'jo'     │ 80        │ 73.6     │
-│ 6       │ 'Backspace' │ 'j'      │ 96        │ 84.6     │
-│ 7       │ 'Backspace' │ ''       │ 56        │ 34       │
-│ 8       │ 'a'         │ 'a'      │ 88        │ 82.3     │
-│ 9       │ 'c'         │ 'ac'     │ 112       │ 93.8     │
-│ 10      │ 't'         │ 'act'    │ 104       │ 93.3     │
-│ 11      │ 'i'         │ 'acti'   │ 120       │ 113.5    │
-│ 12      │ 'v'         │ 'activ'  │ 128       │ 121.4    │
-│ 13      │ 'e'         │ 'active' │ 128       │ 119.2    │
-│ 14      │ 'Backspace' │ 'activ'  │ 120       │ 113.9    │
-│ 15      │ 'Backspace' │ 'acti'   │ 96        │ 89.9     │
-│ 16      │ 'Backspace' │ 'act'    │ 96        │ 91.8     │
-│ 17      │ 'Backspace' │ 'ac'     │ 96        │ 89.1     │
-│ 18      │ 'Backspace' │ 'a'      │ 104       │ 89.3     │
-│ 19      │ 'Backspace' │ ''       │ 40        │ 32.4     │
+│ 0       │ 'j'         │ 'j'      │ 128       │ 107.6    │
+│ 1       │ 'o'         │ 'jo'     │ 96        │ 88.7     │
+│ 2       │ 'h'         │ 'joh'    │ 88        │ 81.4     │
+│ 3       │ 'n'         │ 'john'   │ 80        │ 70.5     │
+│ 4       │ 'Backspace' │ 'joh'    │ 80        │ 70.3     │
+│ 5       │ 'Backspace' │ 'jo'     │ 80        │ 71.3     │
+│ 6       │ 'Backspace' │ 'j'      │ 96        │ 90.8     │
+│ 7       │ 'Backspace' │ ''       │ 56        │ 36.9     │
+│ 8       │ 'a'         │ 'a'      │ 112       │ 100.2    │
+│ 9       │ 'c'         │ 'ac'     │ 136       │ 120.5    │
+│ 10      │ 't'         │ 'act'    │ 120       │ 107.4    │
+│ 11      │ 'i'         │ 'acti'   │ 112       │ 104      │
+│ 12      │ 'v'         │ 'activ'  │ 96        │ 91.2     │
+│ 13      │ 'e'         │ 'active' │ 104       │ 96.6     │
+│ 14      │ 'Backspace' │ 'activ'  │ 104       │ 99.6     │
+│ 15      │ 'Backspace' │ 'acti'   │ 104       │ 98.9     │
+│ 16      │ 'Backspace' │ 'act'    │ 96        │ 88.3     │
+│ 17      │ 'Backspace' │ 'ac'     │ 120       │ 114.5    │
+│ 18      │ 'Backspace' │ 'a'      │ 120       │ 101.8    │
+│ 19      │ 'Backspace' │ ''       │ 40        │ 34.9     │
 └─────────┴─────────────┴──────────┴───────────┴──────────┘
-Interaction latency (ms): { count: 20, mean: 94.4, p50: 96, p95: 128, max: 128 }
+Interaction latency (ms): { count: 20, mean: 98.4, p50: 96, p95: 128, max: 136 }
 Computation per interaction (ms):
 ┌──────────────┬───────┬──────┬──────┬──────┬──────┐
 │ (index)      │ count │ mean │ p50  │ p95  │ max  │
 ├──────────────┼───────┼──────┼──────┼──────┼──────┤
-│ statusCounts │ 20    │ 65.4 │ 66.9 │ 91   │ 91.1 │
-│ filter       │ 20    │ 15.5 │ 14.8 │ 25.6 │ 25.9 │
+│ statusCounts │ 20    │ 67.8 │ 71.6 │ 87.6 │ 87.8 │
+│ filter       │ 20    │ 17.2 │ 17.8 │ 23.5 │ 29   │
 └──────────────┴───────┴──────┴──────┴──────┴──────┘
-React commit duration per interaction (ms): { count: 20, mean: 84.8, p50: 84.6, p95: 119.2, max: 121.4 }
+React commit duration per interaction (ms): { count: 20, mean: 88.8, p50: 91.2, p95: 114.5, max: 120.5 }
 Component renders across 20 interactions: { UserToolbar: 20, UserTable: 20, Dashboard: 20 }
 p95 target 200 ms: met
