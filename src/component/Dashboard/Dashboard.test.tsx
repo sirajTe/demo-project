@@ -115,7 +115,7 @@ describe("Dashboard request coordination", () => {
     fireEvent.change(search, { target: { value: "b" } });
     fireEvent.change(search, { target: { value: "brass" } });
 
-    // the newer query answers first, then the older one tries to answer late
+    // the newer query answers first, then the older one tries to answer late 
     await respond(requests, "brass");
     await respond(requests, "b");
 
