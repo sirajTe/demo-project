@@ -1,3 +1,4 @@
+import {memo} from "react"
 import type { UserSummary } from "../../data/userQueries";
 import { useRenderCount } from "../../perf/metrics";
 
@@ -26,7 +27,7 @@ const currencyFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-export default function SummaryCards({ summary }: { summary: UserSummary }) {
+export default memo(function SummaryCards({ summary }: { summary: UserSummary }) {
   useRenderCount("SummaryCards");
   const activeRate = summary.totalUsers ? (summary.activeUsers / summary.totalUsers) * 100 : 0;
 
@@ -57,4 +58,4 @@ export default function SummaryCards({ summary }: { summary: UserSummary }) {
       />
     </section>
   );
-}
+})
