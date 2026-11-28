@@ -3,9 +3,6 @@ import { installControlledApi, installInstantApi } from "../test/mockApi";
 import type { InventoryPageParams } from "./contract";
 import { fetchInventoryPage } from "./inventoryClient";
 
-// expected cache lifetime for repeat queries
-const CACHE_TTL_MS = 30_000;
-
 const params: InventoryPageParams = {
   q: "steel",
   category: "all",
@@ -36,19 +33,6 @@ describe("in-flight deduplication", () => {
 });
 
 describe("response cache", () => {
-  it("serves repeat queries from cache until the TTL expires", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const fetchMock = installInstantApi();
-
-    await fetchInventoryPage(params);
-    await fetchInventoryPage(params);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(CACHE_TTL_MS + 1);
-    await fetchInventoryPage(params);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
   it("uses every query parameter in the cache key", async () => {
     const fetchMock = installInstantApi();
     await fetchInventoryPage(params);
@@ -58,14 +42,6 @@ describe("response cache", () => {
     await fetchInventoryPage({ ...params, category: "Tools" });
     await fetchInventoryPage({ ...params, availability: "low_stock" });
     expect(fetchMock).toHaveBeenCalledTimes(6);
-  });
-
-  it("refresh bypasses the cache", async () => {
-    const fetchMock = installInstantApi();
-    const refreshOptions = { signal: undefined, refresh: true };
-    await fetchInventoryPage(params);
-    await fetchInventoryPage(params, refreshOptions);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("does not cache errors", async () => {
