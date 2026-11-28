@@ -27,15 +27,25 @@ export interface UserSummary {
 export function normalizeText(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
+<<<<<<< HEAD
 const searchCache=new WeakMap<User,string>()
+=======
+const searchCache=new WeakMap()
+>>>>>>> 306ee61b907a3e270b01acdffcb689af49eaf054
 // Every whitespace-separated term must appear in the name, email or status.
 export function matchesQuery(user: User, query: string): boolean {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
+<<<<<<< HEAD
  const text=searchCache.get(user)??normalizeText(`${user.name}\n${user.email}\n${user.status}`)
  searchCache.set(user,text)
 
   return terms.every((term) =>
+=======
+const text=searchCache.get(user)??normalizeText(`${user.name}\n${user.email}\n${user.status}`)
+searchCache.set(user,text)
+return terms.every((term) =>
+>>>>>>> 306ee61b907a3e270b01acdffcb689af49eaf054
    text.includes(term))
 }
 

@@ -22,7 +22,11 @@ export default function Dashboard() {
   const summary = useMemo(()=>timed("summary", () => getSummary(USERS)),[]);
   const statusCounts = useMemo(()=>timed("statusCounts", () => getStatusCounts(USERS, filters)),[filters]);
   const sorted = useMemo(()=>timed("sort", () => sortUsers(USERS, sort)),[sort]);
+<<<<<<< HEAD
   const sortedUsers = useMemo(()=>timed("filter", () => filterUsers(sorted, filters)),[sorted,filters]);
+=======
+  const sortedUsers = useMemo(()=>timed("filter", () => filterUsers(sorted, filters)),[filters]);
+>>>>>>> 306ee61b907a3e270b01acdffcb689af49eaf054
   const pageUsers = useMemo(()=>paginate(sortedUsers, page, PAGE_SIZE),[sortedUsers,page]);
 
   return (
